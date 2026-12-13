@@ -4,10 +4,11 @@ import { Box, Container, Button } from '@mui/material';
 import SectionTitle from '@/components/common/SectionTitle';
 import EventsGallery from '@/components/events/EventsGallery';
 import { palette } from '@/theme/palette';
+import { sectionPy } from '@/theme/layout';
 
 export default function EventsSection() {
   return (
-    <Box sx={{ py: 10, bgcolor: palette.bgSoft }}>
+    <Box sx={{ py: sectionPy, bgcolor: palette.bgSoft }}>
       <Container maxWidth="lg">
         <SectionTitle label="Our events" title="Moments from Our Academy Events" />
         <EventsGallery limit={6} />

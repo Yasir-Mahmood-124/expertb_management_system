@@ -13,7 +13,7 @@ export default function PageBanner({ title, crumb }: Props) {
         overflow: 'hidden',
         color: 'white',
         textAlign: 'center',
-        py: { xs: 8, md: 12 },
+        py: { xs: 7, md: 12 },
         background: `linear-gradient(115deg, ${palette.bgDark} 0%, ${palette.primaryDark} 60%, ${palette.primary} 100%)`,
       }}
     >
@@ -25,7 +25,7 @@ export default function PageBanner({ title, crumb }: Props) {
           <Box component="span" sx={{ opacity: 0.6 }}>/</Box>
           <Box component="span">{crumb}</Box>
         </Stack>
-        <Typography variant="h1" sx={{ fontSize: { xs: '2.4rem', md: '3.6rem' } }}>{title}</Typography>
+        <Typography variant="h1" sx={{ fontSize: { xs: '2rem', sm: '2.8rem', md: '3.6rem' } }}>{title}</Typography>
       </Container>
     </Box>
   );

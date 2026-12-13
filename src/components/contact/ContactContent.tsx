@@ -5,6 +5,7 @@ import EmailIcon from '@mui/icons-material/Email';
 import PlaceIcon from '@mui/icons-material/Place';
 import SectionTitle from '@/components/common/SectionTitle';
 import { site, telHref } from '@/data/site';
+import { sectionPy } from '@/theme/layout';
 
 export default function ContactContent() {
   const cards = [
@@ -14,7 +15,7 @@ export default function ContactContent() {
     },
     {
       icon: EmailIcon, title: 'Email us',
-      body: [<Button key="m" href={`mailto:${site.email}`} sx={{ display: 'block', mx: 'auto', textTransform: 'none' }}>{site.email}</Button>],
+      body: [<Button key="m" href={`mailto:${site.email}`} sx={{ display: 'block', mx: 'auto', textTransform: 'none', overflowWrap: 'anywhere' }}>{site.email}</Button>],
     },
     {
       icon: PlaceIcon, title: 'Visit us',
@@ -23,12 +24,12 @@ export default function ContactContent() {
   ];
 
   return (
-    <Box sx={{ py: 10 }}>
+    <Box sx={{ py: sectionPy }}>
       <Container maxWidth="lg">
         <SectionTitle label="Get in touch" title="Contact Admissions" />
         <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' } }}>
           {cards.map((c) => (
-            <Paper key={c.title} sx={{ p: 4, textAlign: 'center', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
+            <Paper key={c.title} sx={{ p: { xs: 3, md: 4 }, textAlign: 'center', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
               <c.icon sx={{ fontSize: 44, color: 'primary.main', mb: 1 }} />
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>{c.title}</Typography>
               {c.body}

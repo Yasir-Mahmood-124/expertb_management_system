@@ -4,10 +4,11 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SectionTitle from '@/components/common/SectionTitle';
 import { faqs } from '@/data/home';
 import { palette } from '@/theme/palette';
+import { sectionPy } from '@/theme/layout';
 
 export default function Faq() {
   return (
-    <Box sx={{ py: 10, bgcolor: palette.bgSoft }}>
+    <Box sx={{ py: sectionPy, bgcolor: palette.bgSoft }}>
       <Container maxWidth="md">
         <SectionTitle label="FAQ" title="Questions Students Ask Most" />
         {faqs.map((f) => (

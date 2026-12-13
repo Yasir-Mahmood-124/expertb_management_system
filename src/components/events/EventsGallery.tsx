@@ -63,10 +63,11 @@ export default function EventsGallery({ limit }: { limit?: number }) {
             sx={{
               p: 0, border: 0, cursor: 'pointer', textAlign: 'left', bgcolor: 'background.paper', borderRadius: 3, overflow: 'hidden',
               boxShadow: '0 4px 20px rgba(0,0,0,0.08)', transition: 'transform .25s, box-shadow .25s',
-              '&:hover': { transform: 'translateY(-6px)', boxShadow: '0 12px 30px rgba(215,38,61,0.18)' },
+              '@media (hover: hover)': { '&:hover': { transform: 'translateY(-6px)', boxShadow: '0 12px 30px rgba(215,38,61,0.18)' } },
+              '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
             }}
           >
-            <Box sx={{ position: 'relative', height: 230, bgcolor: 'primary.light' }}>
+            <Box sx={{ position: 'relative', aspectRatio: '4 / 3', bgcolor: 'primary.light' }}>
               <SafeImage src={e.images[0]} alt={e.title} fallback={placeholder} />
               {e.images.length > 1 && (
                 <Box sx={{ position: 'absolute', right: 12, bottom: 12, display: 'flex', alignItems: 'center', gap: 0.7, px: 1.2, py: 0.4, borderRadius: 5, bgcolor: 'rgba(0,0,0,0.65)', color: 'white', fontSize: 13, fontWeight: 600 }}>

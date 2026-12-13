@@ -4,10 +4,11 @@ import { Box, Container, Button } from '@mui/material';
 import SectionTitle from '@/components/common/SectionTitle';
 import CourseCard from '@/components/common/CourseCard';
 import { courses } from '@/data/home';
+import { sectionPy } from '@/theme/layout';
 
 export default function PopularCourses() {
   return (
-    <Box sx={{ py: 10, bgcolor: 'background.default' }}>
+    <Box sx={{ py: sectionPy, bgcolor: 'background.default' }}>
       <Container maxWidth="lg">
         <SectionTitle label="Our programs" title="Explore Our Popular Courses" />
         <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' } }}>

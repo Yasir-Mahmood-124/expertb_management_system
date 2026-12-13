@@ -16,7 +16,7 @@ const linkSx = { display: 'block', color: 'rgba(255,255,255,0.7)', textDecoratio
 
 export default function Footer() {
   return (
-    <Box component="footer" sx={{ bgcolor: palette.bgDark, color: 'white', pt: 8 }}>
+    <Box component="footer" sx={{ bgcolor: palette.bgDark, color: 'white', pt: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
         <Box sx={{ display: 'grid', gap: 5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1.4fr 1fr 1.4fr 1.4fr' } }}>
           <Box>
@@ -56,19 +56,20 @@ export default function Footer() {
                 <PhoneIcon sx={{ color: 'primary.main' }} />
                 <Box>
                   {site.phones.map((p) => (
-                    <Box key={p} component="a" href={telHref(p)} sx={{ display: 'block', color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontSize: 14, '&:hover': { color: 'primary.main' } }}>{p}</Box>
+                    <Box key={p} component="a" href={telHref(p)} sx={{ display: 'block', py: 0.25, color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontSize: 14, '&:hover': { color: 'primary.main' } }}>{p}</Box>
                   ))}
                 </Box>
               </Stack>
               <Stack direction="row" spacing={1.5}>
                 <EmailIcon sx={{ color: 'primary.main' }} />
-                <Box component="a" href={`mailto:${site.email}`} sx={{ color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontSize: 14, '&:hover': { color: 'primary.main' } }}>{site.email}</Box>
+                <Box component="a" href={`mailto:${site.email}`} sx={{ overflowWrap: 'anywhere', color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontSize: 14, '&:hover': { color: 'primary.main' } }}>{site.email}</Box>
               </Stack>
             </Stack>
           </Box>
         </Box>
 
-        <Box sx={{ borderTop: '1px solid rgba(255,255,255,0.12)', mt: 6, py: 3, textAlign: 'center' }}>
+        {/* Extra bottom space on phones so the floating chat button does not cover the text. */}
+        <Box sx={{ borderTop: '1px solid rgba(255,255,255,0.12)', mt: 6, pt: 3, pb: { xs: 11, sm: 3 }, textAlign: 'center' }}>
           <Typography variant="body2" sx={{ opacity: 0.6 }}>© 2026 {site.name}. All rights reserved.</Typography>
         </Box>
       </Container>

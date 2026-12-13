@@ -1,160 +1,301 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type TouchEvent } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Box, Container, Typography, Button, Stack, Paper, InputBase, IconButton } from '@mui/material';
+import Form from 'next/form';
+import { Box, Container, Typography, Button, Stack, Paper, InputBase, useMediaQuery } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
-import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
-import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import SchoolIcon from '@mui/icons-material/School';
-import CodeIcon from '@mui/icons-material/Code';
-import BrushIcon from '@mui/icons-material/Brush';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
-import PlayCircleIcon from '@mui/icons-material/PlayCircle';
-import GroupsIcon from '@mui/icons-material/Groups';
-import StarIcon from '@mui/icons-material/Star';
-import { palette } from '@/theme/palette';
+import { heroSlides } from '@/data/hero';
+import { site } from '@/data/site';
+import { useLoopCarousel, usePageVisible } from '@/hooks/useLoopCarousel';
 
-const slides = [
-  {
-    label: 'Welcome to Expert_b',
-    title: 'Learn New Skills Online with Expert Teachers',
-    text: 'Practical courses in software, design, business and music, taught by people who do the work every day. Finish a course and earn a certificate.',
-    bg: `linear-gradient(115deg, ${palette.bgDark} 0%, ${palette.primaryDark} 60%, ${palette.primary} 100%)`,
-    icon: SchoolIcon,
-    cards: [
-      { icon: PlayCircleIcon, title: '200+ video courses', sub: 'Learn at your own pace' },
-      { icon: WorkspacePremiumIcon, title: 'Verified certificates', sub: 'Add them to your CV' },
-    ],
-  },
-  {
-    label: 'Web development',
-    title: 'Build Real Websites and Get Hired Faster',
-    text: 'Go from HTML and CSS to React and Next.js with projects you can show to employers, and mentors who review your code.',
-    bg: `linear-gradient(115deg, #2A0A10 0%, ${palette.bgDark} 45%, ${palette.primaryDark} 100%)`,
-    icon: CodeIcon,
-    cards: [
-      { icon: GroupsIcon, title: '320+ trusted tutors', sub: 'Live Q&A every week' },
-      { icon: StarIcon, title: '4.9 average rating', sub: 'From 3,000+ students' },
-    ],
-  },
-  {
-    label: 'Design and creativity',
-    title: 'Turn Your Creative Ideas into a Career',
-    text: 'UI/UX, graphic design and photo editing courses with step-by-step lessons, feedback on your work and a portfolio at the end.',
-    bg: `linear-gradient(115deg, ${palette.primaryDark} 0%, ${palette.primary} 55%, #FF6B6B 100%)`,
-    icon: BrushIcon,
-    cards: [
-      { icon: PlayCircleIcon, title: '1,000+ live sessions', sub: 'Learn with other students' },
-      { icon: WorkspacePremiumIcon, title: 'Portfolio ready', sub: 'Finish with real work' },
-    ],
-  },
-];
+const INTERVAL_MS = 5000;
+const TRANSITION_MS = 700;
+const SWIPE_THRESHOLD_PX = 50;
+/** Height of the sticky navbar on desktop (see Navbar). */
+const NAVBAR_HEIGHT_MD = 72;
 
-const floatSx = (delay: number) => ({
-  '@keyframes floatY': { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-12px)' } },
-  animation: `floatY 4.5s ease-in-out ${delay}s infinite`,
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-});
+/**
+ * On desktop the hero exactly fills the screen below the navbar, so spacing and
+ * heading size scale with the screen height (vh) to keep everything visible on
+ * short laptop screens and zoomed-in browsers.
+ */
+const fit = (min: number, vh: number, max: number) => `clamp(${min}px, ${vh}vh, ${max}px)`;
+
+const count = heroSlides.length;
+// [last copy, ...slides, first copy]: see useLoopCarousel.
+const track = [heroSlides[count - 1], ...heroSlides, heroSlides[0]];
+
+const visuallyHidden = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  m: -1,
+  p: 0,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
+} as const;
 
 export default function Hero() {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const pageVisible = usePageVisible();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const touchX = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 6000);
-    return () => clearInterval(t);
-  }, [paused]);
+  const playing = !hovered && !focused && pageVisible;
+  const transitionMs = reducedMotion ? 0 : TRANSITION_MS;
+  const { pos, active, animate, next, prev, goTo } = useLoopCarousel({
+    count,
+    interval: INTERVAL_MS,
+    transitionMs,
+    playing,
+  });
 
-  const go = (n: number) => setIndex((n + slides.length) % slides.length);
-  const s = slides[index];
+  // Hover pauses only for a real mouse: touch devices fire pointerenter on tap
+  // and never fire pointerleave, which would leave the carousel stuck.
+  const onPointerEnter = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') setHovered(true);
+  };
+  const onPointerLeave = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') setHovered(false);
+  };
+  const onFocus = () => setFocused(true);
+  const onBlur = (e: FocusEvent<HTMLElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.target instanceof HTMLInputElement) return;
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  };
+
+  const onTouchStart = (e: TouchEvent) => {
+    touchX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    if (touchX.current === null) return;
+    const diff = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(diff) < SWIPE_THRESHOLD_PX) return;
+    if (diff < 0) next();
+    else prev();
+  };
 
   return (
     <Box
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      sx={{ position: 'relative', color: 'white', overflow: 'hidden', minHeight: { xs: 640, md: 620 }, display: 'flex', alignItems: 'center' }}
+      component="section"
+      aria-roledescription="carousel"
+      aria-label={`${site.short} highlights`}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      onKeyDown={onKeyDown}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      sx={{
+        position: 'relative',
+        overflow: 'hidden',
+        color: 'white',
+        bgcolor: 'secondary.main',
+        display: 'flex',
+        alignItems: 'center',
+        minHeight: { xs: 'min(640px, calc(100svh - 64px))', sm: 600, md: 480 },
+        height: { md: `calc(100svh - ${NAVBAR_HEIGHT_MD}px)` },
+        maxHeight: { md: 900 },
+      }}
     >
-      {slides.map((sl, i) => (
-        <Box key={i} sx={{ position: 'absolute', inset: 0, background: sl.bg, opacity: i === index ? 1 : 0, transition: 'opacity 0.9s ease' }} />
-      ))}
+      <Typography component="h1" sx={visuallyHidden}>
+        {site.name}, Kasur
+      </Typography>
 
-      <Box sx={{ position: 'absolute', top: -120, right: -120, width: 420, height: 420, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.06)' }} />
-      <Box sx={{ position: 'absolute', bottom: -160, left: '35%', width: 360, height: 360, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.12)' }} />
-
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1, py: { xs: 8, md: 10 } }}>
-        <Box key={index} sx={{
-          display: 'grid', gap: 6, alignItems: 'center', gridTemplateColumns: { xs: '1fr', md: '1.2fr 1fr' },
-          '@keyframes slideIn': { from: { opacity: 0, transform: 'translateX(40px)' }, to: { opacity: 1, transform: 'none' } },
-          animation: 'slideIn 0.7s ease',
-          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-        }}>
-          <Box>
-            <Box sx={{ display: 'inline-block', px: 2, py: 0.6, mb: 3, borderRadius: 5, bgcolor: 'rgba(255,255,255,0.15)', fontSize: 14, fontWeight: 600 }}>
-              {s.label}
+      {/* Photos */}
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          transform: `translate3d(${-pos * 100}%, 0, 0)`,
+          transition: animate && transitionMs > 0 ? `transform ${transitionMs}ms cubic-bezier(0.22, 0.61, 0.36, 1)` : 'none',
+          willChange: 'transform',
+        }}
+      >
+        {track.map((slide, k) => {
+          const isCopy = k === 0 || k === track.length - 1;
+          const isActive = k === pos;
+          return (
+            <Box
+              key={k}
+              role={isCopy ? undefined : 'group'}
+              aria-roledescription={isCopy ? undefined : 'slide'}
+              aria-label={isCopy ? undefined : `${k} of ${count}`}
+              aria-hidden={!isActive}
+              sx={{ position: 'relative', flex: '0 0 100%', height: '100%' }}
+            >
+              <Image
+                src={slide.image}
+                alt={isCopy ? '' : slide.alt}
+                fill
+                sizes="100vw"
+                preload={k === 1}
+                loading={k === 1 ? undefined : 'eager'}
+                fetchPriority={k === 1 ? 'high' : 'low'}
+                style={{ objectFit: 'cover', objectPosition: slide.focus ?? 'center' }}
+              />
             </Box>
-            <Typography variant="h1" sx={{ fontSize: { xs: '2.2rem', md: '3.4rem' }, mb: 3 }}>{s.title}</Typography>
-            <Typography sx={{ maxWidth: 520, opacity: 0.88, mb: 4, lineHeight: 1.8 }}>{s.text}</Typography>
+          );
+        })}
+      </Box>
 
-            <Paper sx={{ display: 'flex', alignItems: 'center', p: 0.75, pl: 2, maxWidth: 500, mb: 3, borderRadius: 3 }}>
-              <SearchIcon color="action" />
-              <InputBase placeholder="What do you want to learn?" sx={{ flex: 1, ml: 1.5 }} inputProps={{ 'aria-label': 'search courses' }} />
-              <Button variant="contained" component={Link} href="/courses">Search</Button>
-            </Paper>
+      {/* Keeps the text readable on any photo */}
+      <Box
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          background: {
+            xs: 'linear-gradient(180deg, rgba(22,27,34,0.55) 0%, rgba(22,27,34,0.8) 55%, rgba(22,27,34,0.92) 100%)',
+            md: 'linear-gradient(90deg, rgba(22,27,34,0.92) 0%, rgba(22,27,34,0.75) 45%, rgba(168,27,46,0.2) 100%)',
+          },
+        }}
+      />
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <Button variant="contained" size="large" component={Link} href="/courses"
-                sx={{ bgcolor: 'white', color: 'primary.main', '&:hover': { bgcolor: '#f3f3f3' } }}>
-                Explore Courses
-              </Button>
-              <Button variant="outlined" size="large" component={Link} href="/contact"
-                sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.7)', '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)' } }}>
-                Contact Us
-              </Button>
-            </Stack>
-          </Box>
-
-          <Box sx={{ display: { xs: 'none', md: 'flex' }, position: 'relative', height: 420, alignItems: 'center', justifyContent: 'center' }}>
-            <Box sx={{ position: 'absolute', width: 380, height: 380, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.1)', border: '2px dashed rgba(255,255,255,0.3)' }} />
-            <Box sx={{ width: 260, height: 260, borderRadius: '50%', bgcolor: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 20px 60px rgba(0,0,0,0.35)' }}>
-              <s.icon sx={{ fontSize: 130, color: 'primary.main' }} />
-            </Box>
-            {s.cards.map((c, i) => (
-              <Paper key={c.title} sx={{
-                position: 'absolute', p: 2, pr: 3, display: 'flex', gap: 1.5, alignItems: 'center', color: 'text.primary',
-                top: i === 0 ? 20 : 'auto', bottom: i === 1 ? 20 : 'auto',
-                left: i === 0 ? -10 : 'auto', right: i === 1 ? -10 : 'auto',
-                boxShadow: '0 12px 30px rgba(0,0,0,0.25)', ...floatSx(i * 1.2),
-              }}>
-                <c.icon sx={{ fontSize: 36, color: 'primary.main' }} />
-                <Box>
-                  <Typography sx={{ fontWeight: 700, fontSize: 15 }}>{c.title}</Typography>
-                  <Typography variant="caption" color="text.secondary">{c.sub}</Typography>
+      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1, pt: { xs: 6, md: fit(16, 4, 64) }, pb: { xs: 12, md: fit(56, 10, 104) } }}>
+        <Box sx={{ maxWidth: 620 }}>
+          {/* Every slide's text sits in the same grid cell, so the block is as tall
+              as the longest text and the content below never jumps. */}
+          <Box sx={{ display: 'grid' }} aria-live={playing ? 'off' : 'polite'}>
+            {heroSlides.map((s, i) => {
+              const isActive = i === active;
+              return (
+                <Box
+                  key={s.image}
+                  aria-hidden={!isActive}
+                  sx={{
+                    gridArea: '1 / 1',
+                    opacity: isActive ? 1 : 0,
+                    visibility: isActive ? 'visible' : 'hidden',
+                    transform: isActive ? 'none' : 'translateY(12px)',
+                    transition: reducedMotion
+                      ? 'none'
+                      : 'opacity 0.6s ease, transform 0.6s ease, visibility 0.6s',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: 'inline-block',
+                      px: 2,
+                      py: 0.6,
+                      mb: { xs: 2, md: fit(8, 2.5, 24) },
+                      borderRadius: 5,
+                      bgcolor: 'primary.main',
+                      fontSize: { xs: 13, md: 14 },
+                      fontWeight: 600,
+                    }}
+                  >
+                    {s.label}
+                  </Box>
+                  <Typography
+                    component="h2"
+                    variant="h1"
+                    sx={{ fontSize: { xs: '1.9rem', sm: '2.6rem', md: fit(30, 6.2, 52) }, mb: { xs: 2, md: fit(8, 2.5, 24) }, textWrap: 'balance' }}
+                  >
+                    {s.title}
+                  </Typography>
+                  <Typography sx={{ maxWidth: 540, opacity: 0.9, lineHeight: { xs: 1.8, md: 1.7 }, fontSize: { xs: 15, md: 16 } }}>
+                    {s.text}
+                  </Typography>
                 </Box>
-              </Paper>
-            ))}
+              );
+            })}
           </Box>
+
+          <Paper
+            component={Form}
+            action="/courses"
+            role="search"
+            sx={{ display: 'flex', alignItems: 'center', p: 0.75, pl: 2, maxWidth: 500, mt: { xs: 4, md: fit(16, 4, 36) }, mb: { xs: 3, md: fit(12, 3, 24) }, borderRadius: 3 }}
+          >
+            <SearchIcon color="action" />
+            <InputBase
+              name="q"
+              type="search"
+              placeholder="What do you want to learn?"
+              sx={{ flex: 1, minWidth: 0, mx: 1.5 }}
+              inputProps={{ 'aria-label': 'Search courses' }}
+            />
+            <Button type="submit" variant="contained" sx={{ flexShrink: 0, px: { xs: 2, sm: 3 } }}>
+              Search
+            </Button>
+          </Paper>
+
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <Button
+              variant="contained"
+              size="large"
+              component={Link}
+              href="/courses"
+              sx={{ bgcolor: 'white', color: 'primary.main', '&:hover': { bgcolor: '#f3f3f3' } }}
+            >
+              Explore Courses
+            </Button>
+            <Button
+              variant="outlined"
+              size="large"
+              component={Link}
+              href="/contact"
+              sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.7)', '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)' } }}
+            >
+              Contact Us
+            </Button>
+          </Stack>
         </Box>
       </Container>
 
-      <IconButton onClick={() => go(index - 1)} aria-label="previous slide"
-        sx={{ position: 'absolute', left: { xs: 4, md: 24 }, top: '50%', zIndex: 2, color: 'white', bgcolor: 'rgba(255,255,255,0.15)', '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }}>
-        <ArrowBackIosNewIcon fontSize="small" />
-      </IconButton>
-      <IconButton onClick={() => go(index + 1)} aria-label="next slide"
-        sx={{ position: 'absolute', right: { xs: 4, md: 24 }, top: '50%', zIndex: 2, color: 'white', bgcolor: 'rgba(255,255,255,0.15)', '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }}>
-        <ArrowForwardIosIcon fontSize="small" />
-      </IconButton>
-
-      <Stack direction="row" spacing={1} sx={{ position: 'absolute', bottom: 24, left: 0, right: 0, justifyContent: 'center', zIndex: 2 }}>
-        {slides.map((_, i) => (
-          <Box key={i} component="button" onClick={() => setIndex(i)} aria-label={`go to slide ${i + 1}`}
-            sx={{
-              border: 0, p: 0, cursor: 'pointer', height: 8, borderRadius: 4,
-              width: i === index ? 36 : 8, bgcolor: i === index ? 'white' : 'rgba(255,255,255,0.45)',
-              transition: 'width .3s, background-color .3s',
-            }} />
-        ))}
+      {/* Controls */}
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{
+          position: 'absolute',
+          zIndex: 2,
+          bottom: { xs: 20, md: fit(16, 3.5, 36) },
+          left: 0,
+          right: 0,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          {heroSlides.map((s, i) => (
+            <Box
+              key={s.image}
+              component="button"
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`Go to slide ${i + 1}`}
+              aria-current={i === active ? 'true' : undefined}
+              sx={{
+                border: 0,
+                p: 0,
+                cursor: 'pointer',
+                height: 8,
+                borderRadius: 4,
+                width: i === active ? 32 : 8,
+                bgcolor: i === active ? 'white' : 'rgba(255,255,255,0.5)',
+                transition: reducedMotion ? 'none' : 'width .3s, background-color .3s',
+                // A larger invisible hit area for touch.
+                position: 'relative',
+                '&::after': { content: '""', position: 'absolute', inset: -10 },
+                '&:focus-visible': { outline: '2px solid white', outlineOffset: 3 },
+              }}
+            />
+          ))}
+        </Stack>
       </Stack>
     </Box>
   );

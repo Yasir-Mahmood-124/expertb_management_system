@@ -12,6 +12,7 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import { allCourses } from '@/data/courses';
 import { site, telHref } from '@/data/site';
 import { palette } from '@/theme/palette';
+import { sectionPy } from '@/theme/layout';
 
 type Values = {
   name: string; phone: string; email: string; city: string; course: string;
@@ -83,7 +84,7 @@ export default function EnrollForm() {
   };
 
   return (
-    <Box sx={{ py: 10, bgcolor: palette.bgSoft }}>
+    <Box sx={{ py: sectionPy, bgcolor: palette.bgSoft }}>
       <Container maxWidth="lg">
         <Box sx={{ display: 'grid', gap: 4, alignItems: 'start', gridTemplateColumns: { xs: '1fr', md: '1.6fr 1fr' } }}>
           {submitted ? (

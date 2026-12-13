@@ -1,5 +1,5 @@
 'use client';
-import { createTheme } from '@mui/material/styles';
+import { createTheme, responsiveFontSizes } from '@mui/material/styles';
 import { palette } from './palette';
 
 const theme = createTheme({
@@ -27,11 +27,16 @@ const theme = createTheme({
         root: {
           boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
           transition: 'transform .25s, box-shadow .25s',
-          '&:hover': { transform: 'translateY(-6px)', boxShadow: '0 12px 30px rgba(215,38,61,0.15)' },
+          // Only lift on devices with a real hover; on touch screens the hover
+          // state sticks after a tap and leaves the card floating.
+          '@media (hover: hover)': {
+            '&:hover': { transform: 'translateY(-6px)', boxShadow: '0 12px 30px rgba(215,38,61,0.15)' },
+          },
         },
       },
     },
   },
 });
 
-export default theme;
+// Scales heading sizes down on smaller screens wherever a component does not set its own size.
+export default responsiveFontSizes(theme);

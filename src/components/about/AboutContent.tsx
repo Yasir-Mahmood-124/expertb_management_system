@@ -12,6 +12,7 @@ import SafeImage from '@/components/common/SafeImage';
 import { allCourses } from '@/data/courses';
 import { site } from '@/data/site';
 import { palette } from '@/theme/palette';
+import { sectionPy } from '@/theme/layout';
 
 const features = [
   { icon: LaptopMacIcon, title: 'Online and in-person classes', text: 'Join from home or attend at our institute in Kasur.' },
@@ -24,9 +25,9 @@ const features = [
 export default function AboutContent() {
   return (
     <>
-      <Box sx={{ py: 10 }}>
+      <Box sx={{ py: sectionPy }}>
         <Container maxWidth="lg">
-          <Box sx={{ display: 'grid', gap: 6, alignItems: 'center', gridTemplateColumns: { xs: '1fr', md: '1.2fr 1fr' } }}>
+          <Box sx={{ display: 'grid', gap: { xs: 4, md: 6 }, alignItems: 'center', gridTemplateColumns: { xs: '1fr', md: '1.2fr 1fr' } }}>
             <Box>
               <SectionTitle center={false} label="Who we are" title={site.name} />
               <Typography sx={{ color: 'text.secondary', lineHeight: 1.9, mb: 2 }}>
@@ -53,7 +54,7 @@ export default function AboutContent() {
         </Container>
       </Box>
 
-      <Box sx={{ py: 10, bgcolor: palette.bgSoft }}>
+      <Box sx={{ py: sectionPy, bgcolor: palette.bgSoft }}>
         <Container maxWidth="lg">
           <SectionTitle label="What we teach" title="Our Programs" />
           <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' } }}>
@@ -70,7 +71,7 @@ export default function AboutContent() {
         </Container>
       </Box>
 
-      <Box sx={{ py: 10 }}>
+      <Box sx={{ py: sectionPy }}>
         <Container maxWidth="lg">
           <SectionTitle label="Why choose us" title="Learning That Leads to Work" />
           <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' } }}>
@@ -85,7 +86,7 @@ export default function AboutContent() {
         </Container>
       </Box>
 
-      <Box sx={{ py: 8, bgcolor: 'primary.main', color: 'white', textAlign: 'center' }}>
+      <Box sx={{ py: { xs: 6, md: 8 }, bgcolor: 'primary.main', color: 'white', textAlign: 'center' }}>
         <Container maxWidth="md">
           <Typography variant="h4" sx={{ fontWeight: 700, mb: 1.5 }}>Early enrollment offers</Typography>
         <Typography sx={{ opacity: 0.92, mb: 3 }}>

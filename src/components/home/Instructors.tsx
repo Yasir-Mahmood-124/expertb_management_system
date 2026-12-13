@@ -4,10 +4,11 @@ import SectionTitle from '@/components/common/SectionTitle';
 import SafeImage from '@/components/common/SafeImage';
 import { instructors } from '@/data/home';
 import { palette } from '@/theme/palette';
+import { sectionPy } from '@/theme/layout';
 
 export default function Instructors() {
   return (
-    <Box sx={{ py: 10, bgcolor: palette.bgSoft }}>
+    <Box sx={{ py: sectionPy, bgcolor: palette.bgSoft }}>
       <Container maxWidth="lg">
         <SectionTitle label="Our team" title="Learn from Expert Instructors" />
         <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 3 }}>
