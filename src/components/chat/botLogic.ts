@@ -74,7 +74,7 @@ export function getReply(input: string): BotReply {
 
   if (wantsEnroll) {
     return {
-      text: 'Enrolling is easy: tap the button below and WhatsApp opens with the academy number. Send the message and our team will reply with the current batch details.',
+      text: 'Enrolling is easy: tap the button below and WhatsApp opens with the institute number. Send the message and our team will reply with the current batch details.',
       actions: [WA],
     };
   }
@@ -128,7 +128,7 @@ export function getReply(input: string): BotReply {
   }
 
   if (anyOf(n, ['bye', 'allah hafiz', 'khuda hafiz', 'goodbye'])) {
-    return { text: 'Allah Hafiz! Hope to see you at the academy soon. 🌟' };
+    return { text: 'Allah Hafiz! Hope to see you at the institute soon. 🌟' };
   }
 
   return {

@@ -13,7 +13,7 @@ export type HeroSlide = {
 export const heroSlides: HeroSlide[] = [
   {
     image: '/images/hero/students-seminar.jpg',
-    alt: 'Students attending a seminar at Expert_b Computer Courses Academy',
+    alt: 'Students attending a seminar at Expert_b Computer Courses Institute',
     focus: 'center 35%',
     label: 'Welcome to Expert_b',
     title: 'Learn Practical Computer Skills in Kasur',

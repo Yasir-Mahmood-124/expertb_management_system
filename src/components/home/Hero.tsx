@@ -1,13 +1,12 @@
 'use client';
 import { useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type TouchEvent } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import Form from 'next/form';
-import { Box, Container, Typography, Button, Stack, Paper, InputBase, useMediaQuery } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
+import { Box, Container, Typography, Stack, useMediaQuery } from '@mui/material';
+import HeroSearch from '@/components/home/HeroSearch';
 import { heroSlides } from '@/data/hero';
 import { site } from '@/data/site';
 import { useLoopCarousel, usePageVisible } from '@/hooks/useLoopCarousel';
+import { visuallyHidden } from '@/theme/visuallyHidden';
 
 const INTERVAL_MS = 5000;
 const TRANSITION_MS = 700;
@@ -25,18 +24,6 @@ const fit = (min: number, vh: number, max: number) => `clamp(${min}px, ${vh}vh, 
 const count = heroSlides.length;
 // [last copy, ...slides, first copy]: see useLoopCarousel.
 const track = [heroSlides[count - 1], ...heroSlides, heroSlides[0]];
-
-const visuallyHidden = {
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  m: -1,
-  p: 0,
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-  border: 0,
-} as const;
 
 export default function Hero() {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -214,45 +201,7 @@ export default function Hero() {
             })}
           </Box>
 
-          <Paper
-            component={Form}
-            action="/courses"
-            role="search"
-            sx={{ display: 'flex', alignItems: 'center', p: 0.75, pl: 2, maxWidth: 500, mt: { xs: 4, md: fit(16, 4, 36) }, mb: { xs: 3, md: fit(12, 3, 24) }, borderRadius: 3 }}
-          >
-            <SearchIcon color="action" />
-            <InputBase
-              name="q"
-              type="search"
-              placeholder="What do you want to learn?"
-              sx={{ flex: 1, minWidth: 0, mx: 1.5 }}
-              inputProps={{ 'aria-label': 'Search courses' }}
-            />
-            <Button type="submit" variant="contained" sx={{ flexShrink: 0, px: { xs: 2, sm: 3 } }}>
-              Search
-            </Button>
-          </Paper>
-
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-            <Button
-              variant="contained"
-              size="large"
-              component={Link}
-              href="/courses"
-              sx={{ bgcolor: 'white', color: 'primary.main', '&:hover': { bgcolor: '#f3f3f3' } }}
-            >
-              Explore Courses
-            </Button>
-            <Button
-              variant="outlined"
-              size="large"
-              component={Link}
-              href="/contact"
-              sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.7)', '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)' } }}
-            >
-              Contact Us
-            </Button>
-          </Stack>
+          <HeroSearch sx={{ mt: { xs: 4, md: fit(20, 4.5, 40) } }} />
         </Box>
       </Container>
 

@@ -15,7 +15,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'Expert_b Computer Courses Academy | Kasur',
+  title: 'Expert_b Computer Courses Institute | Kasur',
   description: 'Computer training institute in Kasur: graphic designing, web development, digital marketing, SEO, freelancing and more.',
 };
 

@@ -2,18 +2,6 @@ import { allCourses } from './courses';
 import LaptopMacIcon from '@mui/icons-material/LaptopMac';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import CastForEducationIcon from '@mui/icons-material/CastForEducation';
-import BrushIcon from '@mui/icons-material/Brush';
-import PaletteIcon from '@mui/icons-material/Palette';
-import ComputerIcon from '@mui/icons-material/Computer';
-import HistoryEduIcon from '@mui/icons-material/HistoryEdu';
-import SettingsIcon from '@mui/icons-material/Settings';
-import AccountTreeIcon from '@mui/icons-material/AccountTree';
-import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
-import CampaignIcon from '@mui/icons-material/Campaign';
-import DrawIcon from '@mui/icons-material/Draw';
-import MusicNoteIcon from '@mui/icons-material/MusicNote';
-import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
-import CodeIcon from '@mui/icons-material/Code';
 import SchoolIcon from '@mui/icons-material/School';
 import GroupsIcon from '@mui/icons-material/Groups';
 import EventNoteIcon from '@mui/icons-material/EventNote';
@@ -34,16 +22,8 @@ export const features = [
   { icon: CastForEducationIcon, title: 'Learn from experts', text: 'Every course is taught by a practitioner who answers your questions in live sessions and the course forum.' },
 ];
 
-export const stats = [
-  { icon: SchoolIcon, value: '3,000+', label: 'Success stories' },
-  { icon: GroupsIcon, value: '320+', label: 'Trusted tutors' },
-  { icon: EventNoteIcon, value: '1,000+', label: 'Live schedules' },
-  { icon: MenuBookIcon, value: '587+', label: 'Courses' },
-];
-
 export const courses = allCourses.slice(0, 3);
 
-export const categories = allCourses.map((c) => ({ icon: c.icon, name: c.short }));
 
 export const instructors = [
   { name: 'Abid Rafique', role: 'CEO and Founder', image: '/images/instructors/abid.png' },
@@ -53,10 +33,20 @@ export const instructors = [
   { name: 'Muhammad Azam  Saeed', role: ' Video Editing Instructor', image: '/images/instructors/azam.png' },
 ];
 
+export type Stat = { icon: typeof SchoolIcon; value: number; suffix?: string; label: string };
+
+// Instructor and course counts come from the lists on the site, so they stay accurate.
+export const stats: Stat[] = [
+  { icon: SchoolIcon, value: 3000, suffix: '+', label: 'Students' },
+  { icon: GroupsIcon, value: instructors.length, label: 'Expert instructors' },
+  { icon: EventNoteIcon, value: 1000, suffix: '+', label: 'Live schedules' },
+  { icon: MenuBookIcon, value: allCourses.length, label: 'Courses' },
+];
+
 export const testimonials = [
-  { name: 'Roger Scott', role: 'Marketing Manager', text: 'Clear lessons, real projects and teachers who reply quickly. I finished two courses while working full-time.' },
-  { name: 'Sarah Johnson', role: 'Software Engineer', text: 'The courses here transformed my career. I went from a junior developer to a senior position in just one year.' },
-  { name: 'Michael Chen', role: 'Data Analyst', text: 'Amazing learning platform with excellent instructors. The practical projects really helped me apply what I learned.' },
+  { name: 'Ali Raza', role: 'Graphic Design student', text: 'Clear lessons, practical projects and teachers who reply quickly. Everything was explained in Urdu, so it was easy to follow.' },
+  { name: 'Ayesha Khan', role: 'Web Development student', text: 'I built my first complete website during the course. The instructors reviewed my work and helped me improve it step by step.' },
+  { name: 'Hamza Iqbal', role: 'Digital Marketing student', text: 'The practical projects helped me apply what I learned. I now manage social media pages for local businesses in Kasur.' },
 ];
 
 

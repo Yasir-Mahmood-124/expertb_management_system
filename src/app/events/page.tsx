@@ -5,14 +5,14 @@ import EventsGallery from '@/components/events/EventsGallery';
 import { sectionPy } from '@/theme/layout';
 
 export const metadata: Metadata = {
-  title: 'Events | Expert_b Computer Courses Academy',
-  description: 'Photos from our academy events, seminars, workshops and ceremonies.',
+  title: 'Events | Expert_b Computer Courses Institute',
+  description: 'Photos from our institute events, seminars, workshops and ceremonies.',
 };
 
 export default function EventsPage() {
   return (
     <>
-      <PageBanner title="Our Events" crumb="Events" />
+      <PageBanner title="Our Events" crumb="Events" image={{ src: '/images/events/event-3/img10.jpg', focus: 'center 30%' }} />
       <Box sx={{ py: sectionPy }}>
         <Container maxWidth="lg">
           <EventsGallery />

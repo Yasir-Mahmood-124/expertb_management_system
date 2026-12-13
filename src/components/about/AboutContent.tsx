@@ -1,6 +1,5 @@
 'use client';
-import Link from 'next/link';
-import { Box, Container, Typography, Paper, Button, Stack } from '@mui/material';
+import { Box, Container, Typography, Paper } from '@mui/material';
 import SchoolIcon from '@mui/icons-material/School';
 import LaptopMacIcon from '@mui/icons-material/LaptopMac';
 import ComputerIcon from '@mui/icons-material/Computer';
@@ -34,7 +33,7 @@ export default function AboutContent() {
                 {site.name} is a computer training institute in Kasur, Pakistan, near Cheeziuos Restaurant on Service Road, Main Ferozepur Road. We teach practical digital skills through online and in-person classes in English and Urdu.
               </Typography>
               <Typography sx={{ color: 'text.secondary', lineHeight: 1.9 }}>
-                The academy is led by its CEO and founder, {site.ceo}. Our goal is simple: give students skills they can use to work, freelance or start their own business.
+                The institute is led by its CEO and founder, {site.ceo}. Our goal is simple: give students skills they can use to work, freelance or start their own business.
               </Typography>
             </Box>
        <Paper sx={{ overflow: 'hidden', boxShadow: '0 12px 40px rgba(0,0,0,0.12)', maxWidth: 420, width: '100%', mx: 'auto' }}>
@@ -83,20 +82,6 @@ export default function AboutContent() {
               </Paper>
             ))}
           </Box>
-        </Container>
-      </Box>
-
-      <Box sx={{ py: { xs: 6, md: 8 }, bgcolor: 'primary.main', color: 'white', textAlign: 'center' }}>
-        <Container maxWidth="md">
-          <Typography variant="h4" sx={{ fontWeight: 700, mb: 1.5 }}>Early enrollment offers</Typography>
-        <Typography sx={{ opacity: 0.92, mb: 3 }}>
-            Selected batches have offered up to 30% off course fees and 50% off registration for early enrollees. Contact us to ask about the current batch.
-          </Typography>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ justifyContent: 'center' }}>
-            <Button variant="contained" size="large" component={Link} href="/contact" sx={{ bgcolor: 'white', color: 'primary.main', '&:hover': { bgcolor: '#f3f3f3' } }}>
-              Contact Us
-            </Button>
-          </Stack>
         </Container>
       </Box>
     </>

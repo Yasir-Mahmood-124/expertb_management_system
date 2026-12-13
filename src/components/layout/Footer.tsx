@@ -6,11 +6,17 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import EmailIcon from '@mui/icons-material/Email';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import InstagramIcon from '@mui/icons-material/Instagram';
-import YouTubeIcon from '@mui/icons-material/YouTube';
+import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import { palette } from '@/theme/palette';
 import { navLinks } from '@/data/home';
 import { allCourses } from '@/data/courses';
 import { site, telHref } from '@/data/site';
+
+const socialLinks = [
+  { label: 'Facebook', href: site.social.facebook, Icon: FacebookIcon },
+  { label: 'Instagram', href: site.social.instagram, Icon: InstagramIcon },
+  { label: 'LinkedIn', href: site.social.linkedin, Icon: LinkedInIcon },
+];
 
 const linkSx = { display: 'block', color: 'rgba(255,255,255,0.7)', textDecoration: 'none', mb: 1.2, fontSize: 14, '&:hover': { color: 'primary.main' } };
 
@@ -27,8 +33,15 @@ export default function Footer() {
               {site.name} is a computer training institute in Kasur, with online and in-person classes in English and Urdu.
             </Typography>
             <Stack direction="row" spacing={0.5}>
-              {[FacebookIcon, InstagramIcon, YouTubeIcon].map((Icon, i) => (
-                <IconButton key={i} sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.08)', '&:hover': { bgcolor: 'primary.main' } }} aria-label="social link">
+              {socialLinks.map(({ label, href, Icon }) => (
+                <IconButton
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${site.short} on ${label} (opens in a new tab)`}
+                  sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.08)', '&:hover': { bgcolor: 'primary.main' } }}
+                >
                   <Icon fontSize="small" />
                 </IconButton>
               ))}

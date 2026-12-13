@@ -24,7 +24,7 @@ export default function WhyLearn() {
           </Box>
 
           <Box>
-            <SectionTitle center={false} label="Learn anything" title="Why Learn Online with Academy" />
+            <SectionTitle center={false} label="Learn anything" title="Why Learn at Our Institute" />
             <Box sx={{ display: 'grid', gap: 2 }}>
               {features.map((f) => (
                 <Paper key={f.title} variant="outlined" sx={{ p: { xs: 2, sm: 3 }, display: 'flex', gap: { xs: 2, sm: 2.5 }, borderLeft: '4px solid', borderLeftColor: 'primary.main' }}>
